@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a setup, session, or runtime problem
+body:
+  - type: markdown
+    attributes:
+      value: "Please redact bot tokens, credentials, server addresses, and private conversations."
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - TUI with official Telegram Channel
+        - Legacy SDK bridge
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include reproduction steps and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node, Claude Code, Bun, tmux and systemd versions, as applicable.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted error output
+      render: text

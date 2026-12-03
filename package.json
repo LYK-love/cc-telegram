@@ -1,0 +1,22 @@
+{
+  "name": "cc-telegram",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Use remote Claude Code from Telegram while keeping the same full terminal session.",
+  "keywords": ["claude-code", "telegram", "remote-control", "tmux", "systemd"],
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node src/setup.js",
+    "service:install": "node scripts/install-service.js",
+    "tui:prepare": "node src/tui.js prepare",
+    "tui": "node src/tui.js run",
+    "tui:attach": "node src/tui.js attach",
+    "tui:permit": "node src/tui.js permit",
+    "start": "node --env-file=.env src/cli.js",
+    "test": "node --test",
+    "check": "node scripts/check.js"
+  },
+  "dependencies": { "@anthropic-ai/claude-agent-sdk": "^0.3.0" },
+  "license": "MIT"
+}
