@@ -56,18 +56,25 @@ npm run tui
 退出 Claude Code（`/exit`），然后执行：
 
 ```bash
-npm run service:install
-sudo loginctl enable-linger "$USER"
+npm run service:install && sudo loginctl enable-linger "$USER"
+```
+
+确认安装成功后再接入：
+
+```bash
 npm run tui:attach
 ```
 
 通过 `Ctrl+B`、`D` 脱离 tmux 终端，不影响 Claude Code 的运行。
+
+遇到启动问题，先运行 `npm run doctor`。它会检查锁、后台服务和 TUI，并提示常见的授权等待；不会输出 Token 或聊天内容。服务显示 running 不代表 CC 已完成授权。工作目录若为 HOME，重启后可能再次需要在 TUI 确认信任；新部署建议选择专用项目目录。
 
 ## Commands
 
 | Command | Description |
 |---|---|
 | `npm run setup` | 配置 Telegram Bot |
+| `npm run doctor` | 检查服务、锁和授权等待 |
 | `npm run tui:attach` | 接入 Claude Code 终端 |
 | `npm run tui:permit -- on` | 启用免确认模式 |
 | `npm run tui:permit -- off` | 关闭免确认模式 |

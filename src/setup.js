@@ -2,7 +2,7 @@
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import { randomBytes } from 'node:crypto';
-import { existsSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { Telegram } from './telegram.js';
@@ -12,7 +12,7 @@ import { safeError } from './config.js';
 let token;
 async function main() {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
-    console.log('Usage: node src/setup.js\nInteractive setup: hidden bot token, private-chat pairing, then a private .env file.\nRun in the repository on the server. Defaults Claude working directory to your home.');
+    console.log('Usage: node src/setup.js\nInteractive setup: hidden bot token, private-chat pairing, then a private .env file.\nRun in the repository on the server. Defaults to ~/claude-workspace (created if needed).');
     return;
   }
   if (process.argv.length > 2) throw new Error('Unknown argument. Use --help.');
@@ -52,11 +52,14 @@ async function main() {
     console.log(`收到配对：${owner.name} ${owner.username ? '@' + owner.username : ''}，用户 ID：${owner.id}`);
     const confirm = await rl.question('确认这是你自己的 Telegram 账户？输入 yes：');
     if (confirm.trim().toLowerCase() !== 'yes') throw new Error('配对已取消，没有写入配置。');
-    const answer = await rl.question(`Claude 工作目录 [${homedir()}]：`);
-    const cwd = resolve(answer.trim() || homedir());
+    const defaultWorkspace = resolve(homedir(), 'claude-workspace');
+    const answer = await rl.question(`Claude 工作目录 [${defaultWorkspace}，不存在时创建]：`);
+    const cwd = resolve(answer.trim() || defaultWorkspace);
+    if (cwd === defaultWorkspace) mkdirSync(cwd, { recursive: true, mode: 0o700 });
     if (!statSync(cwd).isDirectory()) throw new Error('工作目录必须是已有文件夹。');
     writeFileSync('.env', envText({ token, userId: owner.id, cwd }), { flag: 'wx', mode: 0o600 });
-    console.log('\n配置已保存到 .env（权限 600）。运行 claude auth status 检查登录，然后 npm start 启动。');
+    if (cwd === homedir()) console.log('注意：HOME 的信任确认可能只对本次 CC 会话有效；后台重启后需接入 TUI 再次确认。专用项目目录更适合后台运行。');
+    console.log('\n配置已保存到 .env（权限 600）。运行 claude auth status 检查登录，然后 npm run tui:prepare 和 npm run tui。首次验证完成后 /exit，再运行 npm run service:install。');
   } finally {
     hidden = false;
     rl.close();

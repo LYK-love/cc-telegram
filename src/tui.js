@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { readConfig, safeError } from './config.js';
 import { State } from './state.js';
+import { checkLock } from './lock.js';
 import { PLUGIN, SESSION, socketName, shellQuote, prepareChannel, selectedSession,
   permissionMode, launchArguments, writePrivate } from './tui-config.js';
 
@@ -32,6 +33,11 @@ async function runInteractive(config) {
       cwd: config.cwd, stdio: 'inherit',
       env: { ...process.env, TELEGRAM_STATE_DIR: channelDir, TELEGRAM_ACCESS_MODE: 'static' },
     });
+    // The foreground Claude receives terminal SIGINT too. Let it cancel a turn
+    // or exit itself instead of terminating this wrapper and stranding the lock.
+    const interrupt = () => {};
+    handlers.set('SIGINT', interrupt);
+    process.on('SIGINT', interrupt);
     for (const signal of ['SIGTERM', 'SIGHUP']) {
       const handler = () => child.kill('SIGTERM');
       handlers.set(signal, handler);
@@ -102,7 +108,7 @@ The existing .env and selected Claude conversation are reused.`);
   if (command === 'attach') {
     if (!process.stdin.isTTY) throw new Error('Attach from an interactive SSH terminal.');
     const result = spawnSync('tmux', [...tmuxArgs, 'attach-session', '-t', SESSION], { stdio: 'inherit' });
-    if (result.error || result.status !== 0) throw new Error('No managed TUI to attach to; check systemctl --user status cc-telegram.');
+    if (result.error || result.status !== 0) throw new Error('没有可接入的 TUI。先运行 npm run doctor；若尚未安装服务，运行 npm run service:install 并确认成功。不要在安装失败后继续 attach。');
     return;
   }
   mkdirSync(config.stateDir, { recursive: true, mode: 0o700 });
@@ -116,7 +122,7 @@ The existing .env and selected Claude conversation are reused.`);
   checkCommand(config.executable, ['--version']);
   checkCommand('bun', ['--version']);
   if (command === 'prepare') {
-    if (existsSync(join(config.stateDir, 'bridge.lock'))) throw new Error('Stop the old bridge/TUI before migration.');
+    checkLock(config.stateDir);
     selectedSession(config);
     prepareChannel(config);
     permissionMode(config);

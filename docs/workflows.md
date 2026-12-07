@@ -24,6 +24,10 @@ An existing legacy global permit setting migrates once. To change the startup de
 
 ## Troubleshooting
 
+Start with `npm run doctor` on the server. It does not change settings, send Telegram messages, or print the captured conversation. Prompt detection is heuristic, not a readiness guarantee. If a lock guard persists after a crash, first confirm all bridge/Claude processes for this instance have stopped before removing `bridge.lock.guard`; never delete it during another startup.
+
+Using HOME as `CC_CWD` can cause Claude to request trust again after restarting. Attach to the running service to confirm. Prefer a dedicated project folder for new deployments; do not change the workspace of an existing saved session casually. Trust prompts are separate from tool permission mode, so enabling permit does not guarantee unattended startup.
+
 | Symptom | Check/action |
 | --- | --- |
 | `WorkingDirectory` bad-setting | Upload new `service-unit.js` and installer; rerun installer. Do not merely restart the unchanged old unit. |
@@ -37,7 +41,7 @@ An existing legacy global permit setting migrates once. To change the startup de
 | Service active but TG silent | Attach and inspect the TUI for login, consent, or plugin errors; process liveness alone does not prove readiness. |
 | Service repeatedly fails | Stop service, run `npm run tui` in the foreground to see Claude's startup error. |
 | Session resume fails | Inspect the saved ID and Claude history; do not silently discard history. |
-| Lock survives a crash | Inspect its PID and any Claude child before manually removing a confirmed stale lock. |
+| Lock survives a crash | v0.2.1 automatically recovers a lock whose PID no longer exists. Live, unverifiable and invalid PIDs are never removed automatically. Run `npm run doctor`; do not delete live locks. |
 | Existing tmux session on supervisor start | Avoid starting a second supervisor. Stop the old service first. |
 
 ## Rollback

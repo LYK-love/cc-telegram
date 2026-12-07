@@ -6,6 +6,7 @@ import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serviceUnit } from '../src/service-unit.js';
 import { readConfig, safeError } from '../src/config.js';
+import { checkLock } from '../src/lock.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const systemctl = (...args) => execFileSync('systemctl', ['--user', ...args], { stdio: 'inherit' });
@@ -39,8 +40,7 @@ try {
     execFileSync('systemd-analyze', ['--user', 'verify', staged], { stdio: 'inherit' });
     const active = spawnSync('systemctl', ['--user', 'is-active', '--quiet', 'cc-telegram.service']);
     if (active.status === 0) systemctl('stop', 'cc-telegram.service');
-    const lock = join(config.stateDir, 'bridge.lock');
-    if (existsSync(lock)) throw new Error(`bridge.lock exists (PID ${readFileSync(lock, 'utf8').trim()}). Stop the foreground process and wait for cleanup, then retry.`);
+    checkLock(config.stateDir);
     const destination = join(directory, 'cc-telegram.service');
     if (existsSync(destination)) writeFileSync(destination + '.bak', readFileSync(destination), { mode: 0o600 });
     writeFileSync(destination + '.tmp', readFileSync(staged), { mode: 0o600 });
@@ -52,6 +52,8 @@ try {
     console.log('\nCheck logout persistence: loginctl show-user "$USER" -p Linger');
     console.log('If Linger=no: sudo loginctl enable-linger "$USER"');
     if (!legacy) console.log('Open the same TUI: npm run tui:attach (detach with Ctrl+B then D)');
+    if (!legacy && config.cwd === homedir()) console.log('注意：CC_CWD 是 HOME。Claude 可能在每次重启后重新询问信任，请接入 TUI 确认。新部署建议使用专用项目目录。');
+    console.log('服务运行不代表 Telegram 已就绪。运行 npm run doctor 检查；首次启动后接入 TUI 查看授权提示。');
     console.log('Logs: journalctl --user -u cc-telegram -f');
   }
 } catch (error) {

@@ -1,5 +1,6 @@
-import { mkdirSync, readFileSync, writeFileSync, renameSync, openSync, closeSync, unlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
+import { acquireLock } from './lock.js';
 
 export class State {
   constructor(directory, cwd, owner) {
@@ -31,15 +32,6 @@ export class State {
   }
 
   lock() {
-    const path = join(this.directory, 'bridge.lock');
-    let fd;
-    try { fd = openSync(path, 'wx', 0o600); }
-    catch (error) {
-      if (error.code === 'EEXIST') throw new Error('bridge.lock exists. Stop the other process; remove a stale lock only after checking its PID.');
-      throw error;
-    }
-    writeFileSync(fd, String(process.pid));
-    closeSync(fd);
-    return () => unlinkSync(path);
+    return acquireLock(this.directory);
   }
 }

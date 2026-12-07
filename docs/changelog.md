@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+- Recover stale PID locks during startup, preparation and service installation; retain live, invalid and unverifiable locks.
+- Serialize lock recovery and acquisition; make cleanup idempotent.
+- Keep the TUI wrapper alive when terminal Ctrl+C is handled by Claude.
+- Add read-only `npm run doctor` diagnostics for service, tmux, lingering and common authorization prompts, without printing conversations or credentials.
+- Correct setup's outdated legacy startup instructions; default new setups to ~/claude-workspace and explain HOME trust prompts without moving existing sessions.
+- Separate installation success from attachment in the quick start; distinguish process liveness from Telegram readiness.
+
 ## 0.2.0
 
 - Add interactive TUI mode using Anthropic's official Telegram Channel.
