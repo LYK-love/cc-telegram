@@ -1,5 +1,8 @@
 // Heuristics only: terminal text is not an official readiness API.
 export function diagnosePane(screen) {
+  if (/WARNING: Loading development channels/i.test(screen)) {
+    return 'WAIT 多会话 Channel 等待确认。运行 npm run tui:attach，核对 server:cc_sessions。';
+  }
   if (/Yes, I trust this folder|trust (this|the) (folder|workspace)/i.test(screen)) {
     return 'WAIT CC 正在等待目录信任确认。运行 npm run tui:attach，在终端确认。';
   }

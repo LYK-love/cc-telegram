@@ -29,9 +29,11 @@ async function runInteractive(config) {
     const channelDir = prepareChannel(config);
     const args = launchArguments({ config, root, node: process.execPath,
       sessionId: selectedSession(config), mode: permissionMode(config) });
+    const env = { ...process.env, TELEGRAM_STATE_DIR: channelDir, TELEGRAM_ACCESS_MODE: 'static' };
+    if (config.multi) delete env.TELEGRAM_BOT_TOKEN;
     const child = spawn(config.executable, args, {
       cwd: config.cwd, stdio: 'inherit',
-      env: { ...process.env, TELEGRAM_STATE_DIR: channelDir, TELEGRAM_ACCESS_MODE: 'static' },
+      env,
     });
     // The foreground Claude receives terminal SIGINT too. Let it cancel a turn
     // or exit itself instead of terminating this wrapper and stranding the lock.

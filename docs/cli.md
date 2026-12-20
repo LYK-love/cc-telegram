@@ -16,7 +16,9 @@ All commands run from the repository root. Existing environment variables overri
 
 Use `node src/tui.js --help` or `node scripts/install-service.js --help` without credentials.
 
-The `.env` keys remain `TELEGRAM_BOT_TOKEN`, `TELEGRAM_USER_ID`, `CC_CWD`, optional `CC_STATE_DIR`, `CC_EXECUTABLE`, and `CC_MODEL`. The setup defaults the workspace to the server user's home. Claude runs as that OS user; the cwd is not a filesystem sandbox.
+Set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_USER_ID`, `CC_CWD`, and optionally `CC_STATE_DIR`, `CC_EXECUTABLE`, `CC_MODEL`, or `CC_MULTI_SESSION=1`. New setups default to ~/claude-workspace. Claude runs as that OS user and shares the filesystem across conversations.
+
+Multi-session mode uses a local MCP development channel. Review the channel source before confirming the startup dialog. Only main is attached to the TUI. Secondary conversations use the saved permission mode, including bypass if enabled, and have independent SDK histories. The channel accepts incoming files up to 20 MB and sends text replies. The official plugin's outbound file, edit and reaction tools are unavailable in this mode.
 
 New state files under `CC_STATE_DIR`:
 
@@ -24,6 +26,8 @@ New state files under `CC_STATE_DIR`:
 - `tui-ready.json`: successful preparation marker.
 - `tui-session.json`: last session ID observed by the SessionStart hook, with owner/workspace binding.
 - `tui-settings.json`: next-start permission mode.
+- `sessions.json` and `sessions/<name>/state.json`: conversation selection, polling offset and per-conversation state.
+- `inbox/`: downloaded attachments. Delete files when you no longer need them.
 - `unit-check/cc-telegram.service`: generated unit staged for validation.
 
 The existing `state.json` is kept for legacy rollback. It is not continuously rewritten by TUI mode. The shared `bridge.lock` prevents simultaneous instances. Stop the service before changing state or permission defaults; a live terminal mode change does not update `tui-settings.json`.

@@ -14,7 +14,7 @@ export function readConfig(env = process.env) {
   const cwd = resolve(env.CC_CWD);
   if (!statSync(cwd).isDirectory()) throw new Error('CC_CWD must be a directory.');
   return {
-    token, userId, cwd,
+    token, userId, cwd, multi: env.CC_MULTI_SESSION === '1',
     stateDir: resolve(env.CC_STATE_DIR || '.cc-telegram'),
     executable: env.CC_EXECUTABLE || 'claude',
     model: env.CC_MODEL || undefined,

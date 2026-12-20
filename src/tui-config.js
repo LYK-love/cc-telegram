@@ -66,7 +66,11 @@ export function permissionMode(config) {
 export function launchArguments({ config, root, node, sessionId, mode }) {
   const hook = [node, join(root, 'src', 'tui-session-hook.js'), config.stateDir,
     String(config.userId), config.cwd].map(shellQuote).join(' ');
-  const args = ['--channels', `plugin:${PLUGIN}`, '--settings', JSON.stringify({
+  const channel = config.multi ? ['--mcp-config', JSON.stringify({ mcpServers: {
+    cc_sessions: { command: node, args: [join(root, 'src', 'multi-channel.js')] },
+  } }), '--dangerously-load-development-channels', 'server:cc_sessions'] : ['--channels', `plugin:${PLUGIN}`];
+  const args = [...channel, '--settings', JSON.stringify({
+    ...(config.multi ? { enabledPlugins: { [PLUGIN]: false } } : {}),
     hooks: { SessionStart: [{ hooks: [{ type: 'command', command: hook, timeout: 10 }] }] },
   }), '--permission-mode', mode, '--allow-dangerously-skip-permissions'];
   if (mode === 'bypassPermissions') args.push('--dangerously-skip-permissions');

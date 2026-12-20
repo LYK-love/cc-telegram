@@ -12,6 +12,7 @@ export function createRunner(config, query) {
     prompt,
     options: {
       cwd: config.cwd,
+      ...(config.multi ? { settings: { enabledPlugins: { 'telegram@claude-plugins-official': false } } } : {}),
       env,
       ...(config.model ? { model: config.model } : {}),
       ...(config.executable ? { pathToClaudeCodeExecutable: config.executable } : {}),

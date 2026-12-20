@@ -15,6 +15,10 @@ Keep one genuine interactive Claude Code session usable from both its terminal a
 
 ## Data and lifecycle
 
+With `CC_MULTI_SESSION=1`, the launcher disables the official Telegram plugin for this process and loads `multi-channel.js` as a local development channel. It reads the token from the repository's .env, accepts only the configured private owner, and owns the single update loop. Session commands are handled locally. Main messages become MCP channel notifications. Each secondary conversation has an SDK bridge and a separate saved Claude session ID. Callback IDs follow the originating request even after switching. This isolates conversation history, not files, shell commands, or Claude's shared memory.
+
+The session index advances its offset before dispatch to avoid replaying actions on a crash. A crash can therefore lose a message. If the channel is offline, reconnect it from the TUI and resend missing messages after checking the active session. Incoming attachments remain in the private inbox.
+
 The launcher loads the existing `.env` and passes the token to the official plugin via the Claude process environment. `TELEGRAM_STATE_DIR` selects a private subdirectory of this project's state. `access.json` permits only the configured numeric user ID in DMs and no groups. Static access prevents pairing changes while running. Existing conflicting access is rejected, not silently broadened.
 
 A private tmux socket derived from the repository path isolates this session from unrelated tmux servers. A foreground Node supervisor creates the terminal and monitors pane liveness. systemd restarts failures with rate limiting. Normal stop forwards termination to the Node wrapper, which terminates Claude, waits for exit and releases the shared bridge lock before tmux is removed.

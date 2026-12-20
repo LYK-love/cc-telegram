@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Add optional named Telegram conversations with a paginated switcher, labelled responses and per-session resume.
+- Preserve the main interactive terminal through a local development channel. Run independent secondary tasks through Claude Code's Agent SDK.
+- Route approval buttons back to their original requests and restrict conversation controls to the paired private owner.
+
 ## 0.2.1
 
 - Recover stale PID locks during startup, preparation and service installation; retain live, invalid and unverifiable locks.
