@@ -130,4 +130,4 @@ Built on the [official Claude Code Telegram plugin](https://github.com/anthropic
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE)
