@@ -44,7 +44,7 @@ export class Telegram {
     const parts = chunks(text || '（空消息）');
     for (let i = 0; i < parts.length; i++) {
       result = await this.call('sendMessage', {
-        chat_id: this.chatId, text: parts[i],
+        chat_id: this.chatId, text: parts[i], message_thread_id: extra.message_thread_id,
         link_preview_options: { is_disabled: true },
         ...(i === parts.length - 1 ? extra : {}),
       });

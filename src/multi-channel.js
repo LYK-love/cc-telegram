@@ -77,7 +77,7 @@ async function poll() {
   const signal = stop.signal;
   const scope = { type: 'chat', chat_id: config.userId };
   const commands = [
-    ['sessions', '查看和切换会话'], ['new', '新建独立会话，可在命令后加名称'],
+    ['topic', '新建独立话题，例如 /topic 论文'], ['sessions', '查看和切换会话'], ['new', '新建独立会话，可在命令后加名称'],
     ['main', '回到原来的终端会话'], ['use', '按名称切换'], ['status', '查看当前会话'],
     ['stop', '停止当前副会话的任务'], ['help', '使用说明'],
   ].map(([command, description]) => ({ command, description }));
@@ -90,8 +90,7 @@ async function poll() {
         if (signal.aborted) break;
         if (!Number.isSafeInteger(update.update_id) || update.update_id < sessions.db.offset) continue;
         sessions.save({ offset: update.update_id + 1 });
-        try { await sessions.handle(update); }
-        catch { await api.send('处理失败。请用 /status 确认当前会话，再重试。').catch(() => {}); }
+        await sessions.handle(update);
       }
     } catch (error) {
       if (signal.aborted) break;

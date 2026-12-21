@@ -1,12 +1,13 @@
 {
   "name": "cc-telegram",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Use remote Claude Code from Telegram while keeping the same full terminal session.",
   "keywords": ["claude-code", "telegram", "remote-control", "tmux", "systemd"],
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
+    "topics:enable": "node --env-file=.env scripts/enable-topics.js",
     "setup": "node src/setup.js",
     "doctor": "node src/doctor.js",
     "service:install": "node scripts/install-service.js",

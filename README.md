@@ -73,6 +73,10 @@ npm run tui:attach
 
 在服务器的 `.env` 中加入 `CC_MULTI_SESSION=1`，运行 `npm install`。等当前任务结束后重启服务，用 `npm run tui:attach` 接入终端。此模式运行本项目的本地开发 Channel，启动时需核对并确认 `server:cc_sessions`，包括重启后。
 
+**一个话题，一个会话。** 服务启动后，在服务器运行一次 `npm run topics:enable`，为这个 Bot 开启[私聊话题和侧边栏](https://core.telegram.org/bots/api#setmysettings)。重新打开私聊，点「新建话题」或发送 `/topic 论文`。在话题里直接发消息，回复和授权按钮都留在原话题。改名不影响历史，同名话题也各自独立。
+
+**普通聊天** 保留原有会话。以下命令在普通聊天中使用，已有记录不会自动迁入新话题。
+
 | 在 Telegram 里发 | 效果 |
 |---|---|
 | `/new 论文` | 新建并进入「论文」，省略名字会自动命名 |
@@ -81,7 +85,7 @@ npm run tui:attach
 | `/use 论文` | 回到之前的讨论 |
 | `/main` | 回到与原生 TUI 共享的主会话 |
 
-会话名标在回复开头。各会话独立记忆，共用工作目录和服务器账号，避免同时改同一个文件。副会话通过 Claude Agent SDK 调用已安装的 CC，支持文字和附件，`/stop` 可中断当前副会话。切换和重启后会保留会话选择及历史，重启会中断正在运行的任务。
+普通聊天中，回复开头标有会话名。各会话独立记忆，共用工作目录和服务器账号，避免同时改同一个文件。副会话通过 Claude Agent SDK 调用已安装的 CC，支持文字和附件，`/stop` 可中断当前副会话。切换和重启后会保留会话选择及历史，重启会中断正在运行的任务。
 
 ## Commands
 
@@ -110,7 +114,7 @@ flowchart LR
     F["systemd"] -.-> D
 ```
 
-默认模式使用 Anthropic 的[官方 Telegram Channel](https://code.claude.com/docs/en/channels)。可选多会话模式改用本项目的[自定义 Channel](https://code.claude.com/docs/en/channels-reference)，由同一个进程收取 Telegram 消息并分发。它在一个私聊内切换上下文，聊天记录仍显示在同一个窗口。删除 `CC_MULTI_SESSION` 并重启即可切回官方插件。
+默认模式使用 Anthropic 的[官方 Telegram Channel](https://code.claude.com/docs/en/channels)。可选多会话模式改用本项目的[自定义 Channel](https://code.claude.com/docs/en/channels-reference)，由同一个进程收取 Telegram 消息并分发。删除 `CC_MULTI_SESSION` 并重启即可切回官方插件。
 
 Telegram 是独立的消息交互通道，而非 TUI 的屏幕镜像。完整的终端功能仍通过 SSH + tmux 使用。
 
